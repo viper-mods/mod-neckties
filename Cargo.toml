@@ -1,0 +1,30 @@
+[package]
+name = "viper-neckties"
+description = "Adds customizable 3D neckties, bow ties, bolo ties, loosened ties, ascots, and native GTA VI wardrobe neckwear with live width/length/knot/fit tuning, 16+ colors & custom RGB, 9 procedural PBR silk/fabric patterns, 4 fabric finishes, custom PNG/JPG textures, per-protagonist presets (Jason & Lucia), and Nearest NPC equipping."
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+publish = false
+
+[workspace]
+
+[lib]
+name = "viper_neckties"
+crate-type = ["cdylib"]
+
+[dependencies]
+viper = { path = "../../crates/viper" }
+viper-rt = { path = "../../crates/viper-rt" }
+miniz_oxide = { version = "0.9", default-features = false, features = ["with-alloc"] }
+zune-jpeg = { version = "0.5", default-features = false }
+
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+panic = "abort"
+opt-level = "s"
+lto = true
+codegen-units = 1
+debug = false
+strip = true

@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Neckties &amp; Bow Ties</title>
+<style>
+  :root {
+    --surface: rgba(255, 255, 255, 0.04);
+    --surface-hi: rgba(255, 255, 255, 0.08);
+    --border: rgba(255, 255, 255, 0.10);
+    --border-hi: rgba(255, 255, 255, 0.22);
+    --text: #f4f6fb;
+    --text-dim: #9aa4bf;
+    --pink: #ff3e8a;
+    --amber: #ff9a44;
+    --cyan: #22d3ee;
+    --green: #34d399;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: transparent;
+    color: var(--text);
+    font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    line-height: 1.4;
+    padding: 4px;
+  }
+  .stack { display: flex; flex-direction: column; gap: 11px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pill {
+    border: 1px solid var(--border-hi);
+    background: rgba(255,255,255,0.05);
+    color: var(--text-dim);
+    border-radius: 8px;
+    padding: 5px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s ease;
+  }
+  .pill:hover { color: var(--text); border-color: var(--cyan); }
+  .pill.active {
+    color: #fff;
+    border-color: transparent;
+    background: linear-gradient(135deg, var(--pink), var(--amber));
+  }
+  .btn-save {
+    border: none;
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    background: linear-gradient(135deg, var(--pink), var(--amber));
+    color: #fff;
+  }
+  .btn-save:hover { opacity: 0.92; }
+  h3 { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-dim); margin-bottom: 8px; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  label.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-dim); }
+  select, input[type="text"] {
+    background: rgba(12, 15, 25, 0.85);
+    color: var(--text);
+    border: 1px solid var(--border-hi);
+    border-radius: 8px;
+    padding: 6px 9px;
+    font-size: 12.5px;
+    font-family: inherit;
+  }
+  .slider-row { display: flex; flex-direction: column; gap: 3px; }
+  .slider-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-dim); }
+  .slider-head strong { color: var(--text); font-variant-numeric: tabular-nums; }
+  input[type="range"] { width: 100%; accent-color: var(--pink); }
+  .swatches { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin-bottom: 10px; }
+  .swatch {
+    height: 24px;
+    border-radius: 6px;
+    border: 2px solid transparent;
+    cursor: pointer;
+    position: relative;
+  }
+  .swatch.active { border-color: #fff; box-shadow: 0 0 0 2px rgba(255, 62, 138, 0.55); }
+  .color-inputs { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  .color-inputs label { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-dim); }
+  input[type="color"] { width: 32px; height: 24px; border: 1px solid var(--border-hi); border-radius: 6px; background: transparent; cursor: pointer; }
+  .toggle-inline { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; font-size: 12.5px; font-weight: 600; }
+  .status { font-size: 11.5px; color: var(--green); min-height: 16px; }
+</style>
+</head>
+<body>
+<div class="stack">
+  <div class="card row">
+    <div class="tabs" id="whoTabs">
+      <button class="pill active" data-who="jason">Jason</button>
+      <button class="pill" data-who="lucia">Lucia</button>
+      <button class="pill" data-who="npc">Nearest NPC</button>
+    </div>
+    <div class="row">
+      <label class="toggle-inline"><input type="checkbox" id="autoReapply" /> Auto-Reapply</label>
+      <button class="btn-save" id="saveBtn">Save Presets</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="margin-bottom: 10px;">
+      <label class="toggle-inline"><input type="checkbox" id="enabled" /> Wear Tie</label>
+      <div class="tabs">
+        <button class="pill" id="cycleKnotBtn">Wear Style: Cycle Tie Knot</button>
+        <button class="pill" data-w="0.70">Skinny</button>
+        <button class="pill" data-w="1.00">Classic</button>
+        <button class="pill" data-w="1.35">Wide</button>
+      </div>
+    </div>
+    <div class="grid2">
+      <label class="field">Mode
+        <select id="mode">
+          <option value="custom">Custom 3D Tie</option>
+          <option value="native">Native GTA VI Wardrobe</option>
+        </select>
+      </label>
+      <label class="field">Tie Style (8 Sculpted Silhouettes)
+        <select id="tieType">
+          <option value="classic">Classic Four-in-Hand</option>
+          <option value="skinny">Skinny / Slim Tie</option>
+          <option value="wide_power">Wide Power Tie</option>
+          <option value="bow_classic">Bow Tie (Classic)</option>
+          <option value="bow_butterfly">Bow Tie (Butterfly)</option>
+          <option value="bolo">Bolo Tie (Vice Western)</option>
+          <option value="loosened">Loosened / After-Hours</option>
+          <option value="ascot">Ascot / Cravat</option>
+        </select>
+      </label>
+      <label class="field">Wear Style / Tie Knot
+        <select id="knotStyle">
+          <option value="four_in_hand">Four-in-Hand</option>
+          <option value="half_windsor">Half-Windsor</option>
+          <option value="full_windsor">Full Windsor</option>
+          <option value="eldredge">Eldredge (Layered)</option>
+          <option value="trinity">Trinity (Tri-Fold)</option>
+          <option value="loosened">Loosened / Open Collar</option>
+          <option value="bow">Bow Knot</option>
+          <option value="bolo_clasp">Bolo Medallion Clasp</option>
+        </select>
+      </label>
+      <label class="field">Pattern
+        <select id="pattern">
+          <option value="solid">Solid Silk</option>
+          <option value="regimental">Diagonal Regimental Stripes</option>
+          <option value="pinstripe">Fine Pinstripes</option>
+          <option value="polka">Polka Dots</option>
+          <option value="tartan">Tartan / Plaid</option>
+          <option value="gingham">Checkered / Gingham</option>
+          <option value="vice_sunset">Vice City Sunset Gradient</option>
+          <option value="herringbone">Herringbone Chevron</option>
+          <option value="paisley">Paisley Medallion</option>
+          <option value="custom_file">Custom Texture (mods/ties/)</option>
+        </select>
+      </label>
+      <label class="field">Fabric Finish
+        <select id="finish">
+          <option value="silk">Silk Sheen</option>
+          <option value="wool">Matte Wool</option>
+          <option value="satin">Satin Gloss</option>
+          <option value="knit">Textured Knit</option>
+        </select>
+      </label>
+      <label class="field">Custom Texture Filename (mods/ties/)
+        <input type="text" id="customTex" placeholder="e.g. vice_silk.png" />
+      </label>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Colors (16 Curated Swatches + Custom RGB)</h3>
+    <div class="swatches" id="swatchGrid"></div>
+    <div class="color-inputs">
+      <label>Primary <input type="color" id="primaryRgb" value="#A81422" /></label>
+      <label>Accent <input type="color" id="accentRgb" value="#F2C94C" /></label>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Geometry &amp; Collar Fit</h3>
+    <div class="grid2">
+      <div class="slider-row">
+        <div class="slider-head"><span>Width</span><strong id="widthVal">1.00x</strong></div>
+        <input type="range" id="width" min="0.55" max="1.60" step="0.05" value="1.00" />
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Length</span><strong id="lengthVal">1.00x</strong></div>
+        <input type="range" id="length" min="0.70" max="1.30" step="0.05" value="1.00" />
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Knot Scale</span><strong id="knotVal">1.00x</strong></div>
+        <input type="range" id="knot" min="0.70" max="1.45" step="0.05" value="1.00" />
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Forward / Back</span><strong id="fwdVal">0.25 cm</strong></div>
+        <input type="range" id="offsetFwd" min="-4.0" max="6.0" step="0.25" value="0.25" />
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Up / Down</span><strong id="upVal">0.00 cm</strong></div>
+        <input type="range" id="offsetUp" min="-6.0" max="6.0" step="0.25" value="0.00" />
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Collar Tilt</span><strong id="tiltVal">2.0°</strong></div>
+        <input type="range" id="tilt" min="-20" max="25" step="1" value="2" />
+      </div>
+    </div>
+  </div>
+
+  <div class="status" id="status"></div>
+</div>
+
+<script>
+const SWATCHES = [
+  { id: "obsidian", name: "Obsidian Black", p: "#14161A", a: "#4A505C" },
+  { id: "crimson", name: "Crimson Red", p: "#A81422", a: "#F2C94C" },
+  { id: "vice_pink", name: "Vice Neon Pink", p: "#FF2E93", a: "#00F0FF" },
+  { id: "navy", name: "Deep Navy", p: "#132245", a: "#D4AF37" },
+  { id: "royal", name: "Royal Blue", p: "#1D4ED8", a: "#E5E7EB" },
+  { id: "emerald", name: "Emerald Green", p: "#0E6B47", a: "#E6C35C" },
+  { id: "gold", name: "Gold Silk", p: "#C99A2E", a: "#2A1E0A" },
+  { id: "burgundy", name: "Burgundy", p: "#6B142B", a: "#D9B978" },
+  { id: "ivory", name: "Ivory White", p: "#ECE8DF", a: "#B0A694" },
+  { id: "charcoal", name: "Charcoal Grey", p: "#383E48", a: "#94A3B8" },
+  { id: "sunset", name: "Sunset Orange", p: "#E85D1A", a: "#FFD166" },
+  { id: "violet", name: "Violet Purple", p: "#5B21B6", a: "#F472B6" },
+  { id: "teal", name: "Teal", p: "#0D7377", a: "#7EF9FF" },
+  { id: "mint", name: "Pastel Mint", p: "#7BE3C0", a: "#134E4A" },
+  { id: "champagne", name: "Champagne", p: "#E3CFA8", a: "#8C6F42" },
+  { id: "coral", name: "Coral", p: "#F26659", a: "#FFE5D9" },
+];
+
+const KNOTS = ["four_in_hand","half_windsor","full_windsor","eldredge","trinity","loosened","bow","bolo_clasp"];
+
+let fullCfg = { keys: {}, mod: {} };
+let who = "jason";
+
+function defaultsFor(w) {
+  if (w === "lucia") {
+    return {
+      enabled: false, mode: "custom", type: "skinny", knot_style: "four_in_hand",
+      width: 1.0, length: 1.0, knot: 1.0, offset_fwd: 0.0, offset_up: -0.5, tilt: 4.0,
+      color: "vice_pink", primary_rgb: "#FF2E93", accent_rgb: "#00F0FF",
+      pattern: "solid", finish: "silk", custom_tex: ""
+    };
+  }
+  return {
+    enabled: false, mode: "custom", type: "classic", knot_style: "four_in_hand",
+    width: 1.0, length: 1.0, knot: 1.0, offset_fwd: 0.25, offset_up: 0.0, tilt: 2.0,
+    color: w === "npc" ? "navy" : "crimson",
+    primary_rgb: w === "npc" ? "#132245" : "#A81422",
+    accent_rgb: w === "npc" ? "#D4AF37" : "#F2C94C",
+    pattern: "regimental", finish: "silk", custom_tex: ""
+  };
+}
+
+function getField(w, k, fallback) {
+  const v = fullCfg.mod?.[`${w}_${k}`];
+  return v !== undefined && v !== null ? v : fallback;
+}
+
+function setField(w, k, v) {
+  if (!fullCfg.mod) fullCfg.mod = {};
+  fullCfg.mod[`${w}_${k}`] = v;
+}
+
+function renderSwatches(activeId) {
+  const grid = document.getElementById("swatchGrid");
+  grid.innerHTML = "";
+  for (const sw of SWATCHES) {
+    const b = document.createElement("button");
+    b.className = "swatch" + (sw.id === activeId ? " active" : "");
+    b.style.background = `linear-gradient(135deg, ${sw.p} 65%, ${sw.a} 65%)`;
+    b.title = sw.name;
+    b.onclick = () => {
+      setField(who, "color", sw.id);
+      setField(who, "primary_rgb", sw.p);
+      setField(who, "accent_rgb", sw.a);
+      syncUI();
+    };
+    grid.appendChild(b);
+  }
+}
+
+function syncUI() {
+  const d = defaultsFor(who);
+  document.getElementById("autoReapply").checked = fullCfg.mod?.auto_reapply !== false && fullCfg.mod?.auto_reapply !== "false";
+  const en = getField(who, "enabled", d.enabled);
+  document.getElementById("enabled").checked = en === true || en === "true";
+  document.getElementById("mode").value = getField(who, "mode", d.mode);
+  document.getElementById("tieType").value = getField(who, "type", d.type);
+  document.getElementById("knotStyle").value = getField(who, "knot_style", d.knot_style);
+  document.getElementById("pattern").value = getField(who, "pattern", d.pattern);
+  document.getElementById("finish").value = getField(who, "finish", d.finish);
+  document.getElementById("customTex").value = getField(who, "custom_tex", d.custom_tex);
+  document.getElementById("primaryRgb").value = getField(who, "primary_rgb", d.primary_rgb);
+  document.getElementById("accentRgb").value = getField(who, "accent_rgb", d.accent_rgb);
+
+  const w = parseFloat(getField(who, "width", d.width));
+  const l = parseFloat(getField(who, "length", d.length));
+  const k = parseFloat(getField(who, "knot", d.knot));
+  const fwd = parseFloat(getField(who, "offset_fwd", d.offset_fwd));
+  const up = parseFloat(getField(who, "offset_up", d.offset_up));
+  const tilt = parseFloat(getField(who, "tilt", d.tilt));
+
+  document.getElementById("width").value = w;
+  document.getElementById("widthVal").textContent = `${w.toFixed(2)}x`;
+  document.getElementById("length").value = l;
+  document.getElementById("lengthVal").textContent = `${l.toFixed(2)}x`;
+  document.getElementById("knot").value = k;
+  document.getElementById("knotVal").textContent = `${k.toFixed(2)}x`;
+  document.getElementById("offsetFwd").value = fwd;
+  document.getElementById("fwdVal").textContent = `${fwd.toFixed(2)} cm`;
+  document.getElementById("offsetUp").value = up;
+  document.getElementById("upVal").textContent = `${up.toFixed(2)} cm`;
+  document.getElementById("tilt").value = tilt;
+  document.getElementById("tiltVal").textContent = `${tilt.toFixed(1)}°`;
+
+  renderSwatches(getField(who, "color", d.color));
+}
+
+function bindEvents() {
+  document.querySelectorAll("#whoTabs .pill").forEach(btn => {
+    btn.onclick = () => {
+      who = btn.dataset.who;
+      document.querySelectorAll("#whoTabs .pill").forEach(b => b.classList.toggle("active", b === btn));
+      syncUI();
+    };
+  });
+  document.querySelectorAll("[data-w]").forEach(btn => {
+    btn.onclick = () => {
+      setField(who, "width", parseFloat(btn.dataset.w).toFixed(2));
+      setField(who, "enabled", "true");
+      syncUI();
+    };
+  });
+  document.getElementById("cycleKnotBtn").onclick = () => {
+    const cur = document.getElementById("knotStyle").value;
+    const next = KNOTS[(KNOTS.indexOf(cur) + 1) % KNOTS.length];
+    setField(who, "knot_style", next);
+    setField(who, "enabled", "true");
+    syncUI();
+  };
+  document.getElementById("autoReapply").onchange = e => { fullCfg.mod.auto_reapply = e.target.checked; };
+  document.getElementById("enabled").onchange = e => setField(who, "enabled", e.target.checked ? "true" : "false");
+  document.getElementById("mode").onchange = e => setField(who, "mode", e.target.value);
+  document.getElementById("tieType").onchange = e => setField(who, "type", e.target.value);
+  document.getElementById("knotStyle").onchange = e => setField(who, "knot_style", e.target.value);
+  document.getElementById("pattern").onchange = e => setField(who, "pattern", e.target.value);
+  document.getElementById("finish").onchange = e => setField(who, "finish", e.target.value);
+  document.getElementById("customTex").oninput = e => setField(who, "custom_tex", e.target.value.trim());
+  document.getElementById("primaryRgb").oninput = e => {
+    setField(who, "color", "custom");
+    setField(who, "primary_rgb", e.target.value.toUpperCase());
+    renderSwatches("custom");
+  };
+  document.getElementById("accentRgb").oninput = e => {
+    setField(who, "color", "custom");
+    setField(who, "accent_rgb", e.target.value.toUpperCase());
+    renderSwatches("custom");
+  };
+  for (const [id, key, fmt] of [
+    ["width", "width", v => `${v.toFixed(2)}x`],
+    ["length", "length", v => `${v.toFixed(2)}x`],
+    ["knot", "knot", v => `${v.toFixed(2)}x`],
+    ["offsetFwd", "offset_fwd", v => `${v.toFixed(2)} cm`],
+    ["offsetUp", "offset_up", v => `${v.toFixed(2)} cm`],
+    ["tilt", "tilt", v => `${v.toFixed(1)}°`],
+  ]) {
+    document.getElementById(id).oninput = e => {
+      const v = parseFloat(e.target.value);
+      setField(who, key, key === "tilt" ? v.toFixed(1) : v.toFixed(2));
+      document.getElementById(id === "offsetFwd" ? "fwdVal" : id === "offsetUp" ? "upVal" : id + "Val").textContent = fmt(v);
+    };
+  }
+  document.getElementById("saveBtn").onclick = async () => {
+    if (window.viperMod?.saveParsed) {
+      await window.viperMod.saveParsed(fullCfg);
+      const st = document.getElementById("status");
+      st.textContent = "Saved presets to mods/viper_neckties.toml";
+      setTimeout(() => { st.textContent = ""; }, 2600);
+    }
+  };
+}
+
+async function init() {
+  bindEvents();
+  if (window.viperMod?.getParsed) {
+    try {
+      const parsed = await window.viperMod.getParsed();
+      if (parsed && typeof parsed === "object") {
+        fullCfg = { keys: parsed.keys || {}, mod: parsed.mod || {} };
+      }
+    } catch (_) {}
+  }
+  if (window.viperMod?.onConfig) {
+    window.viperMod.onConfig(parsed => {
+      if (parsed && typeof parsed === "object") {
+        fullCfg = { keys: parsed.keys || {}, mod: parsed.mod || {} };
+        syncUI();
+      }
+    });
+  }
+  syncUI();
+}
+init();
+</script>
+</body>
+</html>

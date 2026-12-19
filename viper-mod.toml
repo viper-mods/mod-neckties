@@ -1,0 +1,9 @@
+# VIper Marketplace metadata. Version is read from Cargo.toml.
+id = "neckties"
+dll = "viper_neckties.dll"
+ui = "viper_neckties.ui.html"
+name = "Neckties & Bow Ties (All Styles, Widths & Patterns)"
+description = "Adds 8 sculpted 3D tie styles (Classic Four-in-Hand, Skinny/Slim, Wide Power, Classic Bow Tie, Butterfly Bow Tie, Vice/Leonida Bolo Tie, Loosened After-Hours, Ascot/Cravat), 8 sculpted tie knots with a live Wear Style / Cycle Tie Knot action (Four-in-Hand, Half-Windsor, Full Windsor, Eldredge, Trinity, Loosened, Bow, Bolo Clasp), plus a Native GTA VI Wardrobe Neckwear browser. Quick Skinny/Classic/Wide presets + live width (0.55x-1.60x), length (0.70x-1.30x), knot scale (0.70x-1.45x), collar fit offsets, 16 curated colors + custom RGB, 9 procedural PBR patterns, 4 fabric finishes, custom PNG/JPG textures from mods/ties/, separate presets for Jason & Lucia, and Nearest NPC equipping. Requested by KLa902."
+license = "GPL-3.0-or-later"
+abi = 2
+requester = "KLa902"
